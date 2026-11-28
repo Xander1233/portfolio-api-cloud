@@ -2,32 +2,22 @@ data "aws_s3_bucket" "public" {
   bucket = var.public_bucket_name
 }
 
-data "aws_acm_certificate" "public" {
-  provider = aws.us
-
-  domain      = var.certificate_domain
-  types       = ["AMAZON_ISSUED"]
-  most_recent = true
-}
-
 data "aws_cloudfront_cache_policy" "public" {
   name = "Managed-CachingOptimized"
 }
 
-data "aws_wafv2_web_acl" "public" {
-  provider = aws.us
-  name     = var.public_web_acl_name
-  scope    = "CLOUDFRONT"
-}
-
-data "aws_cloudfront_origin_access_control" "public" {
-  id = var.public_origin_access_control_id
+resource "aws_cloudfront_origin_access_control" "public" {
+  name                              = "${var.name_prefix}-public-oac"
+  description                       = "Access to the public site S3 bucket"
+  origin_access_control_origin_type = "s3"
+  signing_behavior                  = "always"
+  signing_protocol                  = "sigv4"
 }
 
 resource "aws_cloudfront_distribution" "public" {
   enabled         = true
   aliases         = [var.public_domain_name, "www.${var.public_domain_name}"]
-  web_acl_id      = data.aws_wafv2_web_acl.public.arn
+  web_acl_id      = var.web_acl_arn
   price_class     = "PriceClass_All"
   is_ipv6_enabled = true
 
@@ -35,7 +25,7 @@ resource "aws_cloudfront_distribution" "public" {
     domain_name              = data.aws_s3_bucket.public.bucket_domain_name
     origin_id                = "public-origin"
     origin_path              = "/public"
-    origin_access_control_id = data.aws_cloudfront_origin_access_control.public.id
+    origin_access_control_id = aws_cloudfront_origin_access_control.public.id
   }
 
   default_root_object = "index.html"
@@ -56,7 +46,7 @@ resource "aws_cloudfront_distribution" "public" {
   }
 
   viewer_certificate {
-    acm_certificate_arn      = data.aws_acm_certificate.public.arn
+    acm_certificate_arn      = var.certificate_arn
     ssl_support_method       = "sni-only"
     minimum_protocol_version = "TLSv1.2_2021"
   }

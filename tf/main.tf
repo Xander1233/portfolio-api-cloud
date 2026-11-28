@@ -19,6 +19,33 @@ module "api_compute" {
   log_retention_days               = var.log_retention_days
 }
 
+module "waf_api" {
+  source = "./modules/waf"
+
+  providers = {
+    aws = aws.us
+  }
+
+  name        = "${local.name_prefix}-api"
+  description = "WAF for the API CloudFront distribution"
+  tags        = local.tags
+}
+
+module "waf_public" {
+  source = "./modules/waf"
+
+  providers = {
+    aws = aws.us
+  }
+
+  name        = "${local.name_prefix}-public"
+  description = "WAF for the public site CloudFront distribution"
+  tags        = local.tags
+
+  # The old public ACL had no rules; add some here if you want protection.
+  enable_rules = false
+}
+
 module "api_edge" {
   source = "./modules/api_edge"
 
@@ -31,8 +58,8 @@ module "api_edge" {
   tags               = local.tags
   cloudflare_zone_id = data.cloudflare_zone.this.id
   api_domain_name    = var.api_domain_name
-  certificate_domain = var.cf_dns_zone
-  api_web_acl_name   = var.api_web_acl_name
+  certificate_arn    = aws_acm_certificate_validation.this.certificate_arn
+  web_acl_arn        = module.waf_api.arn
   origin_domain_name = module.api_compute.instance_public_dns
   origin_http_port   = var.app_port
 }
@@ -45,14 +72,13 @@ module "public_edge" {
     aws.us = aws.us
   }
 
-  name_prefix                     = local.name_prefix
-  tags                            = local.tags
-  cloudflare_zone_id              = data.cloudflare_zone.this.id
-  public_domain_name              = var.public_domain_name
-  certificate_domain              = var.cf_dns_zone
-  public_web_acl_name             = var.public_web_acl_name
-  public_bucket_name              = var.public_bucket_name
-  public_origin_access_control_id = var.public_origin_access_control_id
+  name_prefix        = local.name_prefix
+  tags               = local.tags
+  cloudflare_zone_id = data.cloudflare_zone.this.id
+  public_domain_name = var.public_domain_name
+  certificate_arn    = aws_acm_certificate_validation.this.certificate_arn
+  web_acl_arn        = module.waf_public.arn
+  public_bucket_name = var.public_bucket_name
 }
 
 module "health_check" {

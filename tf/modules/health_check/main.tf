@@ -228,6 +228,14 @@ resource "aws_scheduler_schedule" "health_check" {
   }
 }
 
+# No async retries: a retried failure would land in the next minute and look like a
+# second failed check, defeating the "2 consecutive failures" alarm below.
+resource "aws_lambda_function_event_invoke_config" "health_check" {
+  function_name                = aws_lambda_function.health_check.function_name
+  maximum_retry_attempts       = 0
+  maximum_event_age_in_seconds = 60
+}
+
 resource "aws_lambda_permission" "allow_scheduler" {
   statement_id  = "AllowExecutionFromEventBridgeScheduler"
   action        = "lambda:InvokeFunction"
@@ -238,9 +246,10 @@ resource "aws_lambda_permission" "allow_scheduler" {
 
 resource "aws_cloudwatch_metric_alarm" "lambda_errors" {
   alarm_name          = "${local.name_prefix}-lambda-errors"
-  alarm_description   = "Triggers when the health-check Lambda reports at least one error."
+  alarm_description   = "Triggers when 2 consecutive health checks (1 per minute) fail."
   comparison_operator = "GreaterThanOrEqualToThreshold"
-  evaluation_periods  = 1
+  evaluation_periods  = 2
+  datapoints_to_alarm = 2
   metric_name         = "Errors"
   namespace           = "AWS/Lambda"
   period              = 60

@@ -142,5 +142,13 @@ jobs:
           REGISTRY: ${{ steps.login-ecr.outputs.registry }}
         run: |
           IMAGE_URI="$REGISTRY/$ECR_REPOSITORY"
-          docker build -t "$IMAGE_URI:latest" -t "$IMAGE_URI:${{ steps.resolve.outputs.tag }}" .
-          docker push "$IMAGE_URI" --all-tags
+          # Lambda rejects OCI image indexes, so push a single linux/amd64 manifest
+          # without provenance/SBOM attestations (must match architectures = ["x86_64"]).
+          docker buildx build \
+            --platform linux/amd64 \
+            --provenance=false \
+            --sbom=false \
+            -t "$IMAGE_URI:latest" \
+            -t "$IMAGE_URI:${{ steps.resolve.outputs.tag }}" \
+            --push \
+            .

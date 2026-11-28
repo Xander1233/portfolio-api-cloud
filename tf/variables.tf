@@ -10,11 +10,6 @@ variable "project" {
   default     = "portfolio-api"
 }
 
-variable "aws_application" {
-  description = "Value for awsApplication tag on all resources."
-  type        = string
-}
-
 variable "environment" {
   description = "Environment name."
   type        = string
@@ -44,21 +39,6 @@ variable "public_domain_name" {
 
 variable "public_bucket_name" {
   description = "Existing S3 bucket name that hosts the public frontend assets."
-  type        = string
-}
-
-variable "public_origin_access_control_id" {
-  description = "CloudFront Origin Access Control id used to reach the public S3 bucket."
-  type        = string
-}
-
-variable "api_web_acl_name" {
-  description = "Name of the CloudFront-scope WAFv2 ACL for API distribution."
-  type        = string
-}
-
-variable "public_web_acl_name" {
-  description = "Name of the CloudFront-scope WAFv2 ACL for public distribution."
   type        = string
 }
 

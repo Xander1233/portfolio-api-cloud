@@ -1,7 +1,6 @@
 project                              = "portfolio"
 environment                          = "prod"
 aws_region                           = "eu-central-1"
-aws_application                      = "arn:aws:resource-groups:eu-central-1:111122223333:group/Portfolio/12345678901234567890"
 
 cf_api_token                         = "cloudflare-token"
 cf_dns_zone                          = "example.com"
@@ -9,9 +8,6 @@ api_domain_name                      = "api.example.com"
 public_domain_name                   = "example.com"
 
 public_bucket_name                   = "example-public-bucket"
-public_origin_access_control_id      = "E1234567890ABC"
-api_web_acl_name                     = "CreatedByCloudFront-api"
-public_web_acl_name                  = "CreatedByCloudFront-public"
 
 app_image_uri                        = "ghcr.io/owner/portfolio-api:v1.0.0"
 instance_type                        = "t3.micro"

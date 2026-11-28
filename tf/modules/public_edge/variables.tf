@@ -14,18 +14,14 @@ variable "public_domain_name" {
   type = string
 }
 
-variable "certificate_domain" {
+variable "certificate_arn" {
   type = string
 }
 
-variable "public_web_acl_name" {
+variable "web_acl_arn" {
   type = string
 }
 
 variable "public_bucket_name" {
-  type = string
-}
-
-variable "public_origin_access_control_id" {
   type = string
 }

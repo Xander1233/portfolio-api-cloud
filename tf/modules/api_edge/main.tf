@@ -1,11 +1,3 @@
-data "aws_acm_certificate" "api" {
-  provider = aws.us
-
-  domain      = var.certificate_domain
-  types       = ["AMAZON_ISSUED"]
-  most_recent = true
-}
-
 data "aws_cloudfront_cache_policy" "api" {
   name = "Managed-CachingDisabled"
 }
@@ -18,16 +10,10 @@ data "aws_cloudfront_response_headers_policy" "api" {
   name = "Managed-CORS-with-preflight-and-SecurityHeadersPolicy"
 }
 
-data "aws_wafv2_web_acl" "api" {
-  provider = aws.us
-  name     = var.api_web_acl_name
-  scope    = "CLOUDFRONT"
-}
-
 resource "aws_cloudfront_distribution" "api" {
   enabled         = true
   aliases         = [var.api_domain_name]
-  web_acl_id      = data.aws_wafv2_web_acl.api.arn
+  web_acl_id      = var.web_acl_arn
   price_class     = "PriceClass_All"
   is_ipv6_enabled = true
 
@@ -61,7 +47,7 @@ resource "aws_cloudfront_distribution" "api" {
   }
 
   viewer_certificate {
-    acm_certificate_arn      = data.aws_acm_certificate.api.arn
+    acm_certificate_arn      = var.certificate_arn
     ssl_support_method       = "sni-only"
     minimum_protocol_version = "TLSv1.2_2021"
   }

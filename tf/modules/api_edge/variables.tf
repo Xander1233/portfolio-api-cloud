@@ -14,11 +14,11 @@ variable "api_domain_name" {
   type = string
 }
 
-variable "certificate_domain" {
+variable "certificate_arn" {
   type = string
 }
 
-variable "api_web_acl_name" {
+variable "web_acl_arn" {
   type = string
 }
 
